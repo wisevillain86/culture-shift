@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CULTURE SHIFT — SHIFT DYNAMICS</title>
+  <meta name="description" content="CULTURE SHIFT — We don't just think outside the box. We put a twist on it. Creative direction, brand identity, advertising campaigns, marketing strategy, and WebGL digital production." />
+  <meta name="theme-color" content="#17191F" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CULTURE SHIFT — SHIFT DYNAMICS" />
+  <meta property="og:description" content="We don't just think outside the box. We put a twist on it." />
+  <meta property="og:site_name" content="CULTURE SHIFT" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CULTURE SHIFT — SHIFT DYNAMICS" />
+  <meta name="twitter:description" content="We don't just think outside the box. We put a twist on it." />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317191F'/%3E%3Crect x='10' y='10' width='20' height='20' rx='4' fill='%23245BFF'/%3E%3Crect x='34' y='10' width='20' height='20' rx='4' fill='%2362D6C8'/%3E%3Crect x='10' y='34' width='20' height='20' rx='4' fill='%23E58640'/%3E%3Crect x='34' y='34' width='20' height='20' rx='4' fill='%2392E571'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Unbounded, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="is-gate-locked">
+  <!-- 00 // ENTRY GATE -->
+  <section id="intro-gate" class="intro-gate" role="dialog" aria-modal="true" aria-label="Culture Shift Intro Sequence">
+    <video
+      id="intro-video"
+      class="intro-gate__video"
+      src="./assets/shift-intro.mp4"
+      muted
+      playsinline
+      autoplay
+      preload="auto"
+    ></video>
+
+    <div class="intro-gate__vignette" aria-hidden="true"></div>
+
+    <!-- Safari / Low-Power Fallback -->
+    <button id="intro-tap-play" class="intro-gate__tap-play" type="button" hidden>
+      <span class="tap-play__ring" aria-hidden="true"></span>
+      <span class="tap-play__label">TAP TO PLAY EXPERIENCE</span>
+    </button>
+
+    <div class="intro-gate__hud-top">
+      <div class="hud-chip">
+        <span class="status-dot status-dot--lime"></span>
+        <span>00 // ENTRY GATE</span>
+      </div>
+      <div class="hud-chip hud-chip--muted">
+        <span id="intro-timecode">00:00.00 / 00:10.00</span>
+      </div>
+    </div>
+
+    <div class="intro-gate__hud-bottom">
+      <div class="intro-gate__progress-wrap" aria-hidden="true">
+        <div class="intro-gate__progress-track">
+          <div id="intro-progress-bar" class="intro-gate__progress-fill"></div>
+        </div>
+        <span class="intro-gate__caption">SHIFT DYNAMICS // INITIALIZING VIEWPORT</span>
+      </div>
+
+      <div class="intro-gate__actions">
+        <button id="btn-intro-sound" class="btn-hud btn-hud--sound" type="button" hidden>
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ENABLE SOUND</span>
+        </button>
+        <button id="btn-skip-intro" class="btn-hud btn-hud--ghost" type="button">
+          SKIP <span class="kbd">[ESC]</span>
+        </button>
+        <button id="btn-enter-site" class="btn-hud btn-hud--primary" type="button">
+          ENTER SITE <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMBIENT VIDEO & CONTROLLED CHAOS ATMOSPHERE -->
+  <div id="ambient-bg" class="ambient-bg" aria-hidden="true">
+    <video
+      id="bg-loop-video"
+      class="ambient-bg__video"
+      src="./assets/shift-background-loop.mp4"
+      muted
+      playsinline
+      autoplay
+      loop
+      preload="auto"
+    ></video>
+    <div class="ambient-bg__gradient"></div>
+    <div class="ambient-bg__grid"></div>
+    <div class="ambient-bg__vignette"></div>
+  </div>
+
+  <!-- INTERACTIVE PLAY CUBE ARENA BACKDROP -->
+  <div id="cube-play-backdrop" class="cube-play-backdrop" hidden></div>
+
+  <!-- DEDICATED THREE.JS SHIFT CUBE STAGE -->
+  <div id="shift-cube-stage" class="cube-stage" aria-hidden="true">
+    <canvas id="shift-cube-canvas"></canvas>
+  </div>
+
+  <!-- INTERACTIVE PLAY CUBE HUD -->
+  <div id="cube-play-hud" class="cube-play-hud" role="dialog" aria-label="Interactive Shift Cube Playground" hidden>
+    <div class="cube-play-hud__top">
+      <div class="hud-chip">
+        <span class="status-dot status-dot--lime" id="cube-status-dot"></span>
+        <span id="cube-status-text">INTERACTIVE SHIFT CUBE // READY</span>
+      </div>
+      <div class="cube-play-hud__top-right">
+        <div class="hud-chip hud-chip--muted">
+          <span>MOVES: <strong id="cube-move-count">00</strong></span>
+        </div>
+        <button id="btn-exit-play" class="btn-hud btn-hud--ghost" type="button">
+          EXIT <span class="kbd">[ESC]</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cube-play-hud__bottom">
+      <p class="cube-play-hud__hint">DRAG ANY FACE TO TWIST SLICE &nbsp;·&nbsp; DRAG BACKGROUND TO ORBIT</p>
+      <div class="cube-play-hud__controls">
+        <button id="btn-cube-scramble" class="btn-hud btn-hud--primary" type="button">SCRAMBLE</button>
+        <button id="btn-cube-twist" class="btn-hud btn-hud--ghost" type="button">❖ SHIFT LAYER</button>
+        <button id="btn-cube-undo" class="btn-hud btn-hud--ghost" type="button">UNDO</button>
+        <button id="btn-cube-solve" class="btn-hud btn-hud--ghost" type="button">AUTO-SOLVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-VIEWPORT CANVAS 2D TELEMETRY RETICLE OVERLAY -->
+  <canvas id="reticle-canvas" class="reticle-canvas" aria-hidden="true"></canvas>
+
+  <!-- USER-TOGGLED CRT SCANLINE OVERLAY -->
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- PERSISTENT TOP TACTICAL HEADER -->
+  <header id="top-hud" class="top-hud">
+    <a href="#beat-01" class="brand-lockup" aria-label="Culture Shift Home">
+      <div id="shift-emblem" class="brand-emblem" aria-hidden="true"></div>
+      <div class="brand-lockup__text">
+        <span class="brand-lockup__name">CULTURE SHIFT</span>
+        <span class="brand-lockup__sub">SHIFT DYNAMICS</span>
+      </div>
+    </a>
+
+    <nav class="beat-nav" aria-label="Primary Narrative Beats">
+      <a href="#beat-01" class="beat-nav__item is-active" data-beat="01"><span>01</span> COVER</a>
+      <a href="#beat-02" class="beat-nav__item" data-beat="02"><span>02</span> CAPABILITIES</a>
+      <a href="#beat-03" class="beat-nav__item" data-beat="03"><span>03</span> METHODOLOGY</a>
+      <a href="#beat-04" class="beat-nav__item" data-beat="04"><span>04</span> SERVICES</a>
+      <a href="#beat-05" class="beat-nav__item" data-beat="05"><span>05</span> START</a>
+    </nav>
+
+    <div class="top-hud__right">
+      <div class="sys-status" title="Studio Availability: Q1/Q2 Commissions Open">
+        <span class="status-dot status-dot--lime"></span>
+        <span class="sys-status__text">SYS.ONLINE</span>
+      </div>
+      <a href="#beat-05" class="btn-pill btn-pill--sm magnetic-target">
+        <span>START A SHIFT</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN 5-BEAT NARRATIVE EXPERIENCE -->
+  <main id="main-content" class="site-main">
+    <!-- 01 // COVER -->
+    <section id="beat-01" class="beat beat--cover" data-beat-id="01" data-beat-label="COVER // SHIFT DYNAMICS">
+      <div class="container cover-grid">
+        <div class="cover-copy">
+          <div class="beat-kicker reveal-up">
+            <span class="kicker-code">01 // CULTURE SHIFT</span>
+            <span class="kicker-divider"></span>
+            <span class="kicker-meta">DON'T FOLLOW. CREATE THE SHIFT.</span>
+          </div>
+
+          <h1 class="cover-headline reveal-up">
+            <span class="headline-line">WE DON'T JUST THINK</span>
+            <span class="headline-line">OUTSIDE THE BOX.</span>
+            <span class="headline-line headline-line--accent">WE PUT A TWIST ON IT.</span>
+          </h1>
+
+          <p class="cover-lead reveal-up">
+            We engineer high-velocity brand systems, cultural campaigns, and tactile digital experiences that bend category gravity—built for challengers who refuse flat conventions.
+          </p>
+
+          <div class="cover-actions reveal-up">
+            <a href="#beat-02" class="btn-pill btn-pill--primary magnetic-target">
+              <span>EXPLORE CAPABILITIES</span>
+              <span class="btn-pill__arrow" aria-hidden="true">↗</span>
+            </a>
+            <button id="btn-hero-play-cube" class="btn-pill btn-pill--surface magnetic-target" type="button">
+              <span class="cube-icon" aria-hidden="true">❖</span>
+              <span>PLAY SHIFT CUBE</span>
+            </button>
+          </div>
+
+          <div class="cover-telemetry reveal-up">
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">ARCHITECTURE</span>
+              <span class="telemetry-stat__value" style="color: var(--c-turquoise);">5-BEAT KINETIC</span>
+            </div>
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">AESTHETIC</span>
+              <span class="telemetry-stat__value" style="color: var(--c-yellow);">CONTROLLED CHAOS</span>
+            </div>
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">DISCIPLINES</span>
+              <span class="telemetry-stat__value" style="color: var(--c-lime);">05 CORE SYSTEMS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Off-center right framing space for the 3D SHIFT CUBE + Play Trigger -->
+        <div class="cover-cube-slot" id="cover-cube-anchor">
+          <button id="btn-badge-play-cube" class="cube-hud-badge cube-hud-badge--interactive" type="button">
+            <span class="cube-hud-badge__dot"></span>
+            <span class="cube-hud-badge__text">PLAY 3×3×3 SHIFT CUBE ↗</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-cue__label">SCROLL TO ENGAGE</span>
+        <span class="scroll-cue__line"></span>
+      </div>
+    </section>
+
+    <!-- 02 // AGENCY CAPABILITIES -->
+    <section id="beat-02" class="beat beat--capabilities" data-beat-id="02" data-beat-label="AGENCY CAPABILITIES">
+      <div class="container">
+        <div class="section-header">
+          <div class="beat-kicker reveal-up">
+            <span class="kicker-code">02 // AGENCY CAPABILITIES</span>
+            <span class="kicker-divider"></span>
+            <span class="kicker-meta">TACTILE DISCIPLINE MATRIX</span>
+          </div>
+          <h2 class="section-title reveal-up">FOUR PILLARS OF<br /><span class="text-blue">CULTURAL VELOCITY.</span></h2>
+          <p class="section-subtitle reveal-up">
+            Every engagement fuses strategic rigor with physical, unmistakable visual craft—engineered to command attention at first contact.
+          </p>
+        </div>
+
+        <div class="capabilities-grid">
+          <!-- Card 01: Brand Identity -->
+          <article class="cap-card tilt-card reveal-card" style="--card-accent: #245BFF;" data-accent="blue">
+            <div class="cap-card__bevel" aria-hidden="true"></div>
+            <div class="cap-card__top">
+              <span class="cap-card__index">CAP // 01</span>
+              <span class="cap-card__tag">IDENTITY SYSTEMS</span>
+            </div>
+            <h3 class="cap-card__title">Brand Identity</h3>
+            <p class="cap-card__desc">
+              Iconic marks, kinetic typography, tactile 3D design languages, and living brand guidelines engineered to scale across physical and digital worlds.
+            </p>
+            <ul class="cap-card__list">
+              <li>Visual &amp; Verbal Positioning</li>
+              <li>Kinetic Identity &amp; Motion Systems</li>
+              <li>Comprehensive Design Token Libraries</li>
+            </ul>
+            <div class="cap-card__footer">
+              <span class="cap-card__metric">SIGNAL LIFT <strong>+340%</strong></span>
+              <span class="cap-card__pulse" aria-hidden="true"></span>
+            </div>
+          </article>
+
+          <!-- Card 02: Advertising Campaigns -->
+          <article class="cap-card tilt-card reveal-card" style="--card-accent: #E58640;" data-accent="orange">
+            <div class="cap-card__bevel" aria-hidden="true"></div>
+            <div class="cap-card__top">
+              <span class="cap-card__index">CAP // 02</span>
+              <span class="cap-card__tag">CULTURAL IMPACT</span>
+            </div>
+            <h3 class="cap-card__title">Advertising Campaigns</h3>
+            <p class="cap-card__desc">
+              Category-disrupting launch films, OOH takeovers, and multi-channel storytelling built to spark organic conversation rather than buy passive impressions.
+            </p>
+            <ul class="cap-card__list">
+              <li>Hero Launch Films &amp; Anthems</li>
+              <li>Integrated Social &amp; OOH Systems</li>
+              <li>High-Contrast Art Direction</li>
+            </ul>
+            <div class="cap-card__footer">
+              <span class="cap-card__metric">EARNED REACH <strong>4.8×</strong></span>
+              <span class="cap-card__pulse" aria-hidden="true"></span>
+            </div>
+          </article>
+
+          <!-- Card 03: Marketing Strategy -->
+          <article class="cap-card tilt-card reveal-card" style="--card-accent: #62D6C8;" data-accent="turquoise">
+            <div class="cap-card__bevel" aria-hidden="true"></div>
+            <div class="cap-card__top">
+              <span class="cap-card__index">CAP // 03</span>
+              <span class="cap-card__tag">MARKET INTELLIGENCE</span>
+            </div>
+            <h3 class="cap-card__title">Marketing Strategy</h3>
+            <p class="cap-card__desc">
+              Diagnostic cultural mapping, audience friction audits, and precision go-to-market playbooks that turn market white space into defensible demand.
+            </p>
+            <ul class="cap-card__list">
+              <li>Category Friction &amp; Audience Mapping</li>
+              <li>Go-To-Market Launch Choreography</li>
+              <li>Conversion &amp; Retention Telemetry</li>
+            </ul>
+            <div class="cap-card__footer">
+              <span class="cap-card__metric">PIPELINE VELOCITY <strong>+215%</strong></span>
+              <span class="cap-card__pulse" aria-hidden="true"></span>
+            </div>
+          </article>
+
+          <!-- Card 04: Digital Production -->
+          <article class="cap-card tilt-card reveal-card" style="--card-accent: #92E571;" data-accent="lime">
+            <div class="cap-card__bevel" aria-hidden="true"></div>
+            <div class="cap-card__top">
+              <span class="cap-card__index">CAP // 04</span>
+              <span class="cap-card__tag">INTERACTIVE WEBGL</span>
+            </div>
+            <h3 class="cap-card__title">Digital Production</h3>
+            <p class="cap-card__desc">
+              Awwwards-caliber interactive platforms, WebGL/Three.js showpieces, and GPU-accelerated flagships crafted for 60fps fluidity on desktop and mobile.
+            </p>
+            <ul class="cap-card__list">
+              <li>WebGL, Three.js &amp; Spatial UI</li>
+              <li>Cinematic Scroll Choreography</li>
+              <li>Production-Hardened Frontend Engineering</li>
+            </ul>
+            <div class="cap-card__footer">
+              <span class="cap-card__metric">AVG SESSION <strong>3m 48s</strong></span>
+              <span class="cap-card__pulse" aria-hidden="true"></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // METHODOLOGY -->
+    <section id="beat-03" class="beat beat--methodology" data-beat-id="03" data-beat-label="METHODOLOGY // TELEMETRY">
+      <div class="container">
+        <div class="section-header">
+          <div class="beat-kicker reveal-up">
+            <span class="kicker-code">03 // METHODOLOGY</span>
+            <span class="kicker-divider"></span>
+            <span class="kicker-meta">OPERATING PROTOCOL</span>
+          </div>
+          <h2 class="section-title reveal-up">THE THREE-PHASE<br /><span class="text-turquoise">SHIFT PROTOCOL.</span></h2>
+        </div>
+
+        <div class="methodology-shell reveal-up">
+          <!-- Interactive Telemetry Tabs -->
+          <div class="method-tabs" role="tablist" aria-label="Culture Shift Methodology Phases">
+            <button
+              class="method-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="method-panel"
+              id="tab-insight"
+              data-phase="insight"
+              style="--tab-accent: #62D6C8;"
+              type="button"
+            >
+              <span class="method-tab__code">01 //</span>
+              <span class="method-tab__name">Shift Insight</span>
+              <span class="method-tab__sub">DIAGNOSTIC &amp; MAPPING</span>
+            </button>
+
+            <button
+              class="method-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="method-panel"
+              id="tab-system"
+              data-phase="system"
+              style="--tab-accent: #245BFF;"
+              type="button"
+            >
+              <span class="method-tab__code">02 //</span>
+              <span class="method-tab__name">Shift System</span>
+              <span class="method-tab__sub">ARCHITECTURE &amp; CRAFT</span>
+            </button>
+
+            <button
+              class="method-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="method-panel"
+              id="tab-impact"
+              data-phase="impact"
+              style="--tab-accent: #92E571;"
+              type="button"
+            >
+              <span class="method-tab__code">03 //</span>
+              <span class="method-tab__name">Shift Impact</span>
+              <span class="method-tab__sub">DEPLOYMENT &amp; VELOCITY</span>
+            </button>
+          </div>
+
+          <!-- Telemetry Display Panel -->
+          <div id="method-panel" class="method-panel" role="tabpanel" aria-labelledby="tab-insight">
+            <div class="method-panel__content">
+              <div class="method-panel__meta">
+                <span id="method-phase-tag" class="method-badge">PHASE 01 // DIAGNOSTIC TELEMETRY</span>
+                <span id="method-duration" class="method-duration">CYCLE: WEEKS 01–02</span>
+              </div>
+
+              <h3 id="method-title" class="method-panel__title">01 // Shift Insight</h3>
+              <p id="method-desc" class="method-panel__desc">
+                Diagnostic listening, market friction analysis, and cultural mapping. We strip away legacy assumptions to locate the exact tension point where your brand can own the narrative.
+              </p>
+
+              <div id="method-signals" class="method-signals">
+                <!-- Populated dynamically by methodology.js -->
+              </div>
+            </div>
+
+            <div class="method-panel__visual">
+              <div class="schematic-frame">
+                <div class="schematic-frame__header">
+                  <span id="schematic-label">LIVE SCHEMATIC // RADAR-01</span>
+                  <span class="status-dot status-dot--turquoise" id="schematic-dot"></span>
+                </div>
+                <div id="method-schematic" class="schematic-canvas" aria-hidden="true">
+                  <!-- Dynamic SVG Telemetry Diagram -->
+                </div>
+                <div class="schematic-frame__footer">
+                  <span id="schematic-coords">LAT 40.7128° N // LON 74.0060° W</span>
+                  <span id="schematic-confidence">CONFIDENCE: 98.4%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // SERVICES & OUTCOMES -->
+    <section id="beat-04" class="beat beat--services" data-beat-id="04" data-beat-label="SERVICES & OUTCOMES">
+      <div class="container">
+        <div class="section-header">
+          <div class="beat-kicker reveal-up">
+            <span class="kicker-code">04 // SERVICES &amp; OUTCOMES</span>
+            <span class="kicker-divider"></span>
+            <span class="kicker-meta">INSPECTABLE TERMINAL MODULES</span>
+          </div>
+          <h2 class="section-title reveal-up">DELIVERABLES ENGINEERED<br /><span class="text-orange">FOR MEASURABLE LIFT.</span></h2>
+          <p class="section-subtitle reveal-up">
+            Select any discipline module to open the full telemetry terminal—complete with concrete deliverables, production previews, and empirical outcome metrics.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <button class="service-module reveal-card" type="button" data-service="brand" style="--mod-accent: #245BFF;">
+            <div class="service-module__header">
+              <span class="service-module__id">MOD // 01</span>
+              <span class="service-module__status">READY</span>
+            </div>
+            <div class="service-module__thumb">
+              <img src="./assets/deliverables/mod-01-brand.jpg" alt="Brand Identity &amp; Kinetic Systems deliverable showcase" loading="lazy" />
+            </div>
+            <h3 class="service-module__title">Brand Identity &amp; Kinetic Systems</h3>
+            <p class="service-module__summary">Flagship visual architecture, 3D motion marks, and multi-surface design systems.</p>
+            <div class="service-module__price">
+              <span class="service-module__price-label">STARTING INVESTMENT</span>
+              <strong class="service-module__price-val">$5,500</strong>
+            </div>
+            <div class="service-module__metrics">
+              <div><span>RECALL LIFT</span><strong>+68%</strong></div>
+              <div><span>DELIVERY</span><strong>3–4 WKS</strong></div>
+            </div>
+            <div class="service-module__cta">
+              <span>INSPECT SCOPE &amp; FILES</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </button>
+
+          <button class="service-module reveal-card" type="button" data-service="campaigns" style="--mod-accent: #E58640;">
+            <div class="service-module__header">
+              <span class="service-module__id">MOD // 02</span>
+              <span class="service-module__status">READY</span>
+            </div>
+            <div class="service-module__thumb">
+              <img src="./assets/deliverables/mod-02-campaigns.jpg" alt="Advertising &amp; Launch Campaigns deliverable showcase" loading="lazy" />
+            </div>
+            <h3 class="service-module__title">Advertising &amp; Launch Campaigns</h3>
+            <p class="service-module__summary">High-contrast hero films, cultural takeovers, and omnichannel launch sprints.</p>
+            <div class="service-module__price">
+              <span class="service-module__price-label">STARTING INVESTMENT</span>
+              <strong class="service-module__price-val">$7,500</strong>
+            </div>
+            <div class="service-module__metrics">
+              <div><span>EARNED MEDIA</span><strong>4.8×</strong></div>
+              <div><span>DELIVERY</span><strong>2–4 WKS</strong></div>
+            </div>
+            <div class="service-module__cta">
+              <span>INSPECT SCOPE &amp; FILES</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </button>
+
+          <button class="service-module reveal-card" type="button" data-service="strategy" style="--mod-accent: #62D6C8;">
+            <div class="service-module__header">
+              <span class="service-module__id">MOD // 03</span>
+              <span class="service-module__status">READY</span>
+            </div>
+            <div class="service-module__thumb">
+              <img src="./assets/deliverables/mod-03-strategy.jpg" alt="Marketing Strategy &amp; GTM deliverable showcase" loading="lazy" />
+            </div>
+            <h3 class="service-module__title">Marketing Strategy &amp; GTM</h3>
+            <p class="service-module__summary">Category positioning, narrative frameworks, and full-funnel growth choreography.</p>
+            <div class="service-module__price">
+              <span class="service-module__price-label">STARTING INVESTMENT</span>
+              <strong class="service-module__price-val">$3,500</strong>
+            </div>
+            <div class="service-module__metrics">
+              <div><span>CONVERSION</span><strong>+142%</strong></div>
+              <div><span>DELIVERY</span><strong>1–2 WKS</strong></div>
+            </div>
+            <div class="service-module__cta">
+              <span>INSPECT SCOPE &amp; FILES</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </button>
+
+          <button class="service-module reveal-card" type="button" data-service="digital" style="--mod-accent: #92E571;">
+            <div class="service-module__header">
+              <span class="service-module__id">MOD // 04</span>
+              <span class="service-module__status">READY</span>
+            </div>
+            <div class="service-module__thumb">
+              <img src="./assets/deliverables/mod-04-digital.jpg" alt="Digital Production &amp; WebGL deliverable showcase" loading="lazy" />
+            </div>
+            <h3 class="service-module__title">Digital Production &amp; WebGL</h3>
+            <p class="service-module__summary">Cinematic interactive web flagships, Three.js scenes, and 60fps product sites.</p>
+            <div class="service-module__price">
+              <span class="service-module__price-label">STARTING INVESTMENT</span>
+              <strong class="service-module__price-val">$8,500</strong>
+            </div>
+            <div class="service-module__metrics">
+              <div><span>DWELL TIME</span><strong>3.8×</strong></div>
+              <div><span>DELIVERY</span><strong>3–5 WKS</strong></div>
+            </div>
+            <div class="service-module__cta">
+              <span>INSPECT SCOPE &amp; FILES</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </button>
+
+          <button class="service-module reveal-card" type="button" data-service="sonic" style="--mod-accent: #AF7BC4;">
+            <div class="service-module__header">
+              <span class="service-module__id">MOD // 05</span>
+              <span class="service-module__status">NEW</span>
+            </div>
+            <div class="service-module__thumb">
+              <img src="./assets/deliverables/mod-05-sonic.jpg" alt="Sonic Identity &amp; Sound Curation deliverable showcase" loading="lazy" />
+            </div>
+            <h3 class="service-module__title">Sonic Identity &amp; Sound Curation</h3>
+            <p class="service-module__summary">Curated brand soundtracks, 3s sonic logos, and tactile UI micro-SFX synced to your site.</p>
+            <div class="service-module__price">
+              <span class="service-module__price-label">STARTING INVESTMENT</span>
+              <strong class="service-module__price-val">$3,000</strong>
+            </div>
+            <div class="service-module__metrics">
+              <div><span>RECALL LIFT</span><strong>+76%</strong></div>
+              <div><span>DELIVERY</span><strong>1–2 WKS</strong></div>
+            </div>
+            <div class="service-module__cta">
+              <span>INSPECT SCOPE &amp; FILES</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Clear Startup & Growth Investment Tiers -->
+        <div class="tiers-section reveal-up" id="pricing-tiers">
+          <div class="tiers-header">
+            <div class="beat-kicker">
+              <span class="kicker-code">INVESTMENT TIERS</span>
+              <span class="kicker-divider"></span>
+              <span class="kicker-meta">BUILT FOR EVERY STAGE OF GROWTH</span>
+            </div>
+            <h3 class="tiers-title">CLEAR PACKAGES. <span class="text-turquoise">ZERO GUESSWORK.</span></h3>
+            <p class="tiers-subtitle">
+              Choose an individual discipline module above ($3K–$8.5K), or pick a turnkey package below—with curated sound &amp; sonic branding built into our Growth, Flagship, and Pod tiers.
+            </p>
+          </div>
+
+          <div class="tiers-grid">
+            <!-- Tier 01: Bootstrap & Solo Founder -->
+            <article class="tier-card" style="--tier-accent: #62D6C8;">
+              <div class="tier-card__top">
+                <span class="tier-card__code">TIER 01 // STARTER</span>
+                <span class="tier-card__pill">2–3 WEEKS</span>
+              </div>
+              <h4 class="tier-card__name">Shift Starter</h4>
+              <p class="tier-card__fit"><strong>Best for:</strong> Bootstrapped founders &amp; early startups launching fast with a sharp brand and site.</p>
+
+              <div class="tier-card__price-box">
+                <strong class="tier-card__price">$4,500</strong>
+                <span class="tier-card__terms">Flat sprint · 50% start / 50% delivery</span>
+              </div>
+
+              <ul class="tier-card__list">
+                <li>Brand positioning &amp; messaging brief</li>
+                <li>Core logo, color &amp; typography system</li>
+                <li>High-converting responsive launch site</li>
+                <li>Social &amp; investor launch templates</li>
+              </ul>
+
+              <button
+                type="button"
+                class="btn-pill btn-pill--surface tier-select-btn"
+                data-select-scope="Shift Starter ($4,500)"
+              >
+                <span>SELECT STARTER</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+
+            <!-- Tier 02: Seed & Growth (Featured) -->
+            <article class="tier-card tier-card--featured" style="--tier-accent: #245BFF;">
+              <div class="tier-card__top">
+                <span class="tier-card__code">TIER 02 // GROWTH</span>
+                <span class="tier-card__pill tier-card__pill--featured">MOST POPULAR</span>
+              </div>
+              <h4 class="tier-card__name">Shift Growth</h4>
+              <p class="tier-card__fit"><strong>Best for:</strong> Seed &amp; growing startups ready for a full identity, GTM plan, and interactive site.</p>
+
+              <div class="tier-card__price-box">
+                <strong class="tier-card__price">$12,500</strong>
+                <span class="tier-card__terms">4–6 weeks · 40% / 30% / 30% milestones</span>
+              </div>
+
+              <ul class="tier-card__list">
+                <li>Complete brand identity &amp; motion grammar</li>
+                <li>Custom interactive site with GSAP &amp; 3D accents</li>
+                <li>Curated web soundtrack &amp; tactile UI sound pack</li>
+                <li>Launch campaign visuals &amp; 90-day GTM setup</li>
+              </ul>
+
+              <button
+                type="button"
+                class="btn-pill btn-pill--primary tier-select-btn"
+                data-select-scope="Shift Growth + Sonic ($12,500)"
+              >
+                <span>SELECT GROWTH</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </article>
+
+            <!-- Tier 03: Category Breakout Flagship -->
+            <article class="tier-card" style="--tier-accent: #AF7BC4;">
+              <div class="tier-card__top">
+                <span class="tier-card__code">TIER 03 // FLAGSHIP</span>
+                <span class="tier-card__pill">6–8 WEEKS</span>
+              </div>
+              <h4 class="tier-card__name">Full Shift Flagship</h4>
+              <p class="tier-card__fit"><strong>Best for:</strong> Challenger brands going all-in on an Awwwards-level WebGL flagship &amp; hero campaign.</p>
+
+              <div class="tier-card__price-box">
+                <strong class="tier-card__price">$26,500</strong>
+                <span class="tier-card__terms">All 5 modules · 40% / 30% / 30% milestones</span>
+              </div>
+
+              <ul class="tier-card__list">
+                <li>Everything in Shift Growth included</li>
+                <li>Custom Three.js / WebGL 3D interactive build</li>
+                <li>Hero launch film + OOH &amp; paid social suite</li>
+                <li>Bespoke soundtrack, 3s sonic logo &amp; audio-reactive SFX</li>
+              </ul>
+
+              <button
+                type="button"
+                class="btn-pill btn-pill--surface tier-select-btn"
+                data-select-scope="Full Shift Flagship + Sonic ($26,500)"
+              >
+                <span>SELECT FLAGSHIP</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+
+            <!-- Tier 04: Ongoing Retainer Pod -->
+            <article class="tier-card" style="--tier-accent: #E9DC7F;">
+              <div class="tier-card__top">
+                <span class="tier-card__code">TIER 04 // RETAINER</span>
+                <span class="tier-card__pill">ONGOING POD</span>
+              </div>
+              <h4 class="tier-card__name">Embedded Shift Pod</h4>
+              <p class="tier-card__fit"><strong>Best for:</strong> Teams needing continuous creative direction, campaigns, and web production every month.</p>
+
+              <div class="tier-card__price-box">
+                <strong class="tier-card__price">$6,500<span>/mo</span></strong>
+                <span class="tier-card__terms">3-month minimum · Pause or cancel after</span>
+              </div>
+
+              <ul class="tier-card__list">
+                <li>Dedicated creative, sonic &amp; web eng pod</li>
+                <li>Continuous brand, motion &amp; campaign sprints</li>
+                <li>Ongoing WebGL releases, sound curation &amp; CRO</li>
+                <li>Weekly telemetry &amp; roadmap reviews</li>
+              </ul>
+
+              <button
+                type="button"
+                class="btn-pill btn-pill--surface tier-select-btn"
+                data-select-scope="Embedded Shift Pod ($6,500/mo)"
+              >
+                <span>SELECT RETAINER</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          </div>
+
+          <p class="tiers-footnote">
+            <strong>100% IP Ownership · Zero Hidden Fees · 48-Hour Shift Diagnostic.</strong> Every engagement starts with a fixed scope &amp; timeline so you know exactly what you are buying before a dollar is spent.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // START A SHIFT -->
+    <section id="beat-05" class="beat beat--outro" data-beat-id="05" data-beat-label="START A SHIFT">
+      <div class="container">
+        <div class="outro-card reveal-up">
+          <div class="outro-card__top">
+            <div class="beat-kicker">
+              <span class="kicker-code">05 // START A SHIFT</span>
+              <span class="kicker-divider"></span>
+              <span class="kicker-meta">DIRECT ENGAGEMENT HUB</span>
+            </div>
+            <div class="hud-chip">
+              <span class="status-dot status-dot--lime"></span>
+              <span>ACCEPTING NEW COMMISSIONS</span>
+            </div>
+          </div>
+
+          <h2 class="outro-headline">
+            READY TO BREAK<br />
+            <span class="outro-headline__accent">THE FLATLINE?</span>
+          </h2>
+
+          <p class="outro-lead">
+            Select your primary mission vector or transmit directly to our creative directors. Every brief receives a tailored Shift Diagnostic within 48 hours.
+          </p>
+
+          <!-- Interactive Scope Selector -->
+          <div class="scope-pills" role="group" aria-label="Select Engagement Scope">
+            <button type="button" class="scope-pill is-selected" data-scope="Shift Starter ($4,500)">Shift Starter · $4.5K</button>
+            <button type="button" class="scope-pill" data-scope="Shift Growth + Sonic ($12,500)">Shift Growth · $12.5K</button>
+            <button type="button" class="scope-pill" data-scope="Full Shift Flagship + Sonic ($26,500)">Full Flagship · $26.5K</button>
+            <button type="button" class="scope-pill" data-scope="Embedded Shift Pod ($6,500/mo)">Embedded Pod · $6.5K/mo</button>
+            <button type="button" class="scope-pill" data-scope="Brand Identity System ($5,500+)">Brand Identity · $5.5K+</button>
+            <button type="button" class="scope-pill" data-scope="Launch Campaign ($7,500+)">Launch Campaign · $7.5K+</button>
+            <button type="button" class="scope-pill" data-scope="Marketing Strategy ($3,500+)">Strategy · $3.5K+</button>
+            <button type="button" class="scope-pill" data-scope="Digital Production & WebGL ($8,500+)">Digital / WebGL · $8.5K+</button>
+            <button type="button" class="scope-pill" data-scope="Sonic Identity & Sound Curation ($3,000+)">Sonic Identity · $3K+</button>
+          </div>
+
+          <!-- Interactive Shift Commission Brief Form -->
+          <form id="commission-form" class="commission-form" novalidate>
+            <div class="commission-form__selected">
+              <span class="commission-form__selected-label">SELECTED PACKAGE</span>
+              <strong id="commission-selected-display" class="commission-form__selected-val">Shift Starter ($4,500)</strong>
+            </div>
+
+            <div class="commission-form__grid">
+              <label class="field">
+                <span class="field__label">YOUR NAME *</span>
+                <input id="brief-name" name="name" type="text" required placeholder="Alex Rivera" autocomplete="name" />
+              </label>
+
+              <label class="field">
+                <span class="field__label">WORK EMAIL *</span>
+                <input id="brief-email" name="email" type="email" required placeholder="alex@company.com" autocomplete="email" />
+              </label>
+
+              <label class="field">
+                <span class="field__label">COMPANY / STARTUP</span>
+                <input id="brief-company" name="company" type="text" placeholder="Acme Labs" autocomplete="organization" />
+              </label>
+
+              <label class="field">
+                <span class="field__label">TARGET TIMELINE</span>
+                <select id="brief-timeline" name="timeline">
+                  <option value="ASAP (Next 2 Weeks)">ASAP (Next 2 Weeks)</option>
+                  <option value="Within 30 Days">Within 30 Days</option>
+                  <option value="Next Quarter">Next Quarter</option>
+                  <option value="Exploring Options">Exploring Options</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field field--full">
+              <span class="field__label">MISSION BRIEF / GOALS</span>
+              <textarea id="brief-notes" name="notes" rows="3" placeholder="Tell us what you are launching, what needs to shift, and any key deadlines..."></textarea>
+            </label>
+
+            <div class="commission-form__actions">
+              <button type="submit" class="btn-pill btn-pill--primary btn-pill--xl magnetic-target">
+                <span>TRANSMIT SHIFT BRIEF</span>
+                <span class="btn-pill__arrow" aria-hidden="true">↗</span>
+              </button>
+              <a
+                id="outro-mailto"
+                href="mailto:hello@cultureshift.agency?subject=SHIFT%20INQUIRY%20%E2%80%94%20Shift%20Starter%20(%244%2C500)"
+                class="btn-pill btn-pill--surface magnetic-target"
+              >
+                <span>hello@cultureshift.agency</span>
+              </a>
+              <button id="btn-copy-email" class="btn-pill btn-pill--surface magnetic-target" type="button">
+                <span id="copy-email-label">COPY EMAIL</span>
+              </button>
+            </div>
+
+            <div id="commission-status" class="commission-status" role="status" aria-live="polite" hidden>
+              <div class="commission-status__head">
+                <span class="status-dot status-dot--lime"></span>
+                <strong>TRANSMISSION QUEUED // 48-HOUR SHIFT DIAGNOSTIC</strong>
+              </div>
+              <p id="commission-status-text" class="commission-status__body"></p>
+              <div class="commission-status__btns">
+                <button id="btn-copy-brief" type="button" class="btn-hud btn-hud--ghost">COPY FULL BRIEF</button>
+                <a id="btn-open-mail-brief" href="mailto:hello@cultureshift.agency" class="btn-hud btn-hud--primary">OPEN IN MAIL APP ↗</a>
+              </div>
+            </div>
+          </form>
+
+          <footer class="outro-footer">
+            <span>© <span id="footer-year">2026</span> CULTURE SHIFT — SHIFT DYNAMICS</span>
+            <span>WE DON'T JUST THINK OUTSIDE THE BOX. WE PUT A TWIST ON IT.</span>
+            <span>NYC // LDN // REMOTE GLOBAL</span>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FUTURISTIC DISPLAY TERMINAL MODAL (04 // SERVICES & OUTCOMES) -->
+  <div id="service-modal" class="terminal-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="terminal-modal__backdrop" data-modal-close></div>
+    <div class="terminal-modal__frame" role="document">
+      <div class="terminal-modal__bar">
+        <div class="terminal-modal__bar-left">
+          <span class="status-dot status-dot--lime" id="modal-status-dot"></span>
+          <span id="modal-code">SHIFT TERMINAL // MOD-01</span>
+        </div>
+        <button id="modal-close-btn" class="btn-hud btn-hud--ghost" type="button" aria-label="Close terminal">
+          CLOSE <span class="kbd">[ESC]</span>
+        </button>
+      </div>
+
+      <div class="terminal-modal__body">
+        <div class="terminal-modal__left">
+          <div class="terminal-modal__media">
+            <img
+              id="modal-preview-img"
+              class="terminal-modal__preview-img"
+              src="./assets/deliverables/mod-01-brand.jpg"
+              alt="Deliverable visual showcase"
+            />
+            <div class="terminal-modal__media-tint" id="modal-media-tint"></div>
+            <div class="terminal-modal__media-hud">
+              <span id="modal-media-label">DELIVERABLE PREVIEW</span>
+              <span id="modal-timeline">SPRINT: 3–4 WEEKS</span>
+            </div>
+          </div>
+
+          <div class="terminal-best-for">
+            <span class="terminal-best-for__label">WHO THIS IS FOR</span>
+            <p id="modal-best-for" class="terminal-best-for__text"></p>
+          </div>
+
+          <div class="terminal-roadmap-wrap">
+            <h4 class="terminal-modal__subhead">HOW THE SPRINT UNFOLDS</h4>
+            <ol id="modal-roadmap" class="terminal-roadmap"></ol>
+          </div>
+        </div>
+
+        <div class="terminal-modal__info">
+          <span id="modal-kicker" class="terminal-modal__kicker">DISCIPLINE MODULE</span>
+          <h3 id="modal-title" class="terminal-modal__title">Brand Identity &amp; Kinetic Systems</h3>
+          <div class="terminal-modal__pricing">
+            <div class="terminal-price-main">
+              <span class="terminal-price-label">STARTING INVESTMENT</span>
+              <strong id="modal-price" class="terminal-price-val">$5,500</strong>
+            </div>
+            <span id="modal-payment" class="terminal-price-terms">FIXED SPRINT · 50% START / 50% LAUNCH</span>
+          </div>
+          <p id="modal-desc" class="terminal-modal__desc"></p>
+
+          <div class="terminal-modal__section">
+            <h4 class="terminal-modal__subhead">WHAT YOU RECEIVE (TANGIBLE FILES &amp; HANDOFF)</h4>
+            <ul id="modal-deliverables" class="terminal-deliverables"></ul>
+          </div>
+
+          <div class="terminal-modal__section">
+            <h4 class="terminal-modal__subhead">EMPIRICAL OUTCOME METRICS</h4>
+            <div id="modal-metrics" class="terminal-metrics"></div>
+          </div>
+
+          <div class="terminal-modal__actions">
+            <button id="modal-cta" type="button" class="btn-pill btn-pill--primary">
+              <span>COMMISSION THIS MODULE</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AMBIENT BACKGROUND SOUNDTRACK -->
+  <audio id="bg-audio" src="./assets/shift-theme.mp3?v=2" loop preload="auto"></audio>
+
+  <!-- FLOATING BOTTOM HUD DOCK -->
+  <aside id="hud-dock" class="hud-dock" aria-label="Telemetry Controls">
+    <div class="hud-dock__group hud-dock__telemetry">
+      <span class="hud-dock__beat" id="dock-beat">01 // COVER</span>
+      <span class="hud-dock__sep" aria-hidden="true">|</span>
+      <span class="hud-dock__progress" id="dock-progress">00%</span>
+    </div>
+
+    <div class="hud-dock__group hud-dock__controls">
+      <button id="btn-dock-play-cube" class="dock-btn dock-btn--accent" type="button" title="Open interactive playable Rubik's Cube">
+        <span aria-hidden="true">❖</span> PLAY CUBE
+      </button>
+      <button id="btn-shift-layer" class="dock-btn" type="button" title="Trigger 3D SHIFT CUBE layer rotation">
+        SHIFT LAYER
+      </button>
+      <div class="dock-audio-wrap">
+        <button id="btn-toggle-audio" class="dock-btn dock-btn--audio" type="button" aria-pressed="false" title="Toggle background soundtrack">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>SOUND: <span id="audio-state">OFF</span></span>
+        </button>
+        <input
+          id="audio-volume-slider"
+          class="dock-vol-slider"
+          type="range"
+          min="0"
+          max="100"
+          value="92"
+          aria-label="Soundtrack volume"
+          title="Adjust soundtrack volume"
+        />
+      </div>
+      <button id="btn-toggle-crt" class="dock-btn" type="button" aria-pressed="false" title="Toggle CRT scanline filter">
+        CRT: <span id="crt-state">OFF</span>
+      </button>
+      <button id="btn-replay-intro" class="dock-btn" type="button" title="Replay 00 Entry Gate">
+        REPLAY INTRO
+      </button>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
