@@ -2,6 +2,7 @@ const MUTE_KEY = 'cs_audio_muted';
 const VOL_KEY = 'cs_audio_vol_v2';
 const DEFAULT_SLIDER = 0.92;
 const MAX_GAIN_BOOST = 2.4; // +7.6 dB studio boost into soft limiter (zero clipping)
+const START_DELAY_MS = 1500; // 1.5s cinematic delay when site/intro starts
 
 /**
  * Ambient Background Audio Controller + Web Audio Gain Boost & Limiter + AnalyserNode
@@ -39,7 +40,15 @@ export function initAmbientAudio({ onStateChange } = {}) {
   let isPlaying = false;
   let autoplayBlocked = false;
   let fadeRaf = null;
+  let startDelayTimer = null;
   let wasPlayingBeforeHide = false;
+
+  function clearStartDelay() {
+    if (startDelayTimer) {
+      clearTimeout(startDelayTimer);
+      startDelayTimer = null;
+    }
+  }
 
   // Web Audio API Graph: source -> gainNode (boost) -> limiter -> analyser -> destination
   let audioCtx = null;
@@ -137,6 +146,7 @@ export function initAmbientAudio({ onStateChange } = {}) {
   }
 
   async function startAudio({ reset = false, fadeMs = 700 } = {}) {
+    clearStartDelay();
     if (userMuted) {
       updateUI();
       return false;
@@ -168,6 +178,7 @@ export function initAmbientAudio({ onStateChange } = {}) {
   }
 
   function pauseAudio() {
+    clearStartDelay();
     if (!isPlaying && audio.paused) {
       updateUI();
       return;
@@ -266,16 +277,36 @@ export function initAmbientAudio({ onStateChange } = {}) {
     return { bass, mid, high, overall: (bass + mid + high) / 3, bins: null, live: false };
   }
 
+  function scheduleDelayedStart({ delayMs = START_DELAY_MS, reset = true, fadeMs = 1100 } = {}) {
+    clearStartDelay();
+    if (userMuted) {
+      updateUI();
+      return;
+    }
+    startDelayTimer = setTimeout(() => {
+      startDelayTimer = null;
+      if (!userMuted && !isPlaying) {
+        startAudio({ reset, fadeMs });
+      }
+    }, delayMs);
+  }
+
   updateUI();
-  startAudio();
+  scheduleDelayedStart({ delayMs: START_DELAY_MS, reset: true, fadeMs: 1100 });
 
   return {
     ensurePlaying: (opts) => {
       if (!userMuted && !isPlaying) return startAudio(opts);
       return Promise.resolve(isPlaying);
     },
-    restartFromStart: () => {
+    scheduleDelayedStart,
+    restartFromStart: ({ delayMs = START_DELAY_MS } = {}) => {
       if (userMuted) return Promise.resolve(false);
+      if (delayMs > 0) {
+        pauseAudio();
+        scheduleDelayedStart({ delayMs, reset: true, fadeMs: 900 });
+        return Promise.resolve(true);
+      }
       return startAudio({ reset: true, fadeMs: 600 });
     },
     enableAndPlayFromStart: () => {
