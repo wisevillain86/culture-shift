@@ -66,7 +66,7 @@ export function initReticleCanvas(canvas) {
 
   function draw(now) {
     rafId = requestAnimationFrame(draw);
-    if (!active) return;
+    if (!active || document.body.classList.contains('is-gate-locked')) return;
 
     const t = now * 0.001;
     ctx.clearRect(0, 0, width, height);

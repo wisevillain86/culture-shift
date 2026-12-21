@@ -39,27 +39,25 @@ gsap.ticker.add((time) => {
 });
 gsap.ticker.lagSmoothing(0);
 
-/* 3. Ambient Background Video Hardening */
-function initBackgroundVideo() {
+/* 3. Ambient Background Video Hardening (deferred until Entry Gate exits) */
+function startBackgroundVideo() {
   const bgVideo = document.getElementById('bg-loop-video');
   if (!bgVideo) return;
 
-  const tryPlay = () => {
-    const p = bgVideo.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        // Retry on first user interaction if Safari low-power mode blocks autoplay
-        const unlock = () => {
-          bgVideo.play().catch(() => {});
-          window.removeEventListener('pointerdown', unlock);
-          window.removeEventListener('keydown', unlock);
-        };
-        window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-        window.addEventListener('keydown', unlock, { once: true, passive: true });
-      });
-    }
-  };
-  tryPlay();
+  bgVideo.muted = true;
+  bgVideo.defaultMuted = true;
+  const p = bgVideo.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      const unlock = () => {
+        bgVideo.play().catch(() => {});
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('keydown', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+      window.addEventListener('keydown', unlock, { once: true, passive: true });
+    });
+  }
 }
 
 /* 4. Magnetic CTA Pills & 3D Depth Card Tilt Physics */
@@ -414,7 +412,6 @@ function initOutroHub() {
 /* Bootstrap Platform */
 function bootstrap() {
   initShiftEmblem(document.getElementById('shift-emblem'));
-  initBackgroundVideo();
   let gateController = null;
 
   const audioController = initAmbientAudio({
@@ -473,6 +470,7 @@ function bootstrap() {
       }
     },
     onEnter: () => {
+      startBackgroundVideo();
       playHeroEntrance();
       // Signature twist on the 3D cube right as the slogan lands
       setTimeout(() => {

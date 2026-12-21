@@ -673,7 +673,7 @@ export function initShiftCube(canvas, { getAudioEnergy, onStateChange } = {}) {
 
   function render() {
     rafId = requestAnimationFrame(render);
-    if (!isVisible) return;
+    if (!isVisible || document.body.classList.contains('is-gate-locked')) return;
 
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
