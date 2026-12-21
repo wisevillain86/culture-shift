@@ -462,11 +462,11 @@ function bootstrap() {
   gateController = initEntryGate({
     lenis,
     onGateOpen: ({ isReplay }) => {
-      // Wait 1.5s after intro starts, then fade the Culture Shift anthem in automatically
+      // Play immediately right when the site/intro starts (zero delay)
       if (isReplay) {
-        audioController?.restartFromStart({ delayMs: 1500 });
+        audioController?.restartFromStart();
       } else {
-        audioController?.scheduleDelayedStart({ delayMs: 1500, reset: true, fadeMs: 1100 });
+        audioController?.ensurePlaying({ reset: false, fadeMs: 40 });
       }
     },
     onEnter: () => {
@@ -478,8 +478,8 @@ function bootstrap() {
           cubeController?.shiftLayer({ axis: 'y', layer: 1, dir: 1, duration: 0.9, record: false });
         }
       }, 650);
-      // Keep playing seamlessly if already started; otherwise fade in cleanly
-      audioController?.ensurePlaying({ reset: false, fadeMs: 900 });
+      // Keep playing seamlessly if already started; otherwise start immediately
+      audioController?.ensurePlaying({ reset: false, fadeMs: 40 });
       ScrollTrigger.refresh();
     }
   });

@@ -2,7 +2,6 @@ const MUTE_KEY = 'cs_audio_muted';
 const VOL_KEY = 'cs_audio_vol_v2';
 const DEFAULT_SLIDER = 0.92;
 const MAX_GAIN_BOOST = 2.4; // +7.6 dB studio boost into soft limiter (zero clipping)
-const START_DELAY_MS = 1500; // 1.5s cinematic delay when site/intro starts
 
 /**
  * Ambient Background Audio Controller + Web Audio Gain Boost & Limiter + AnalyserNode
@@ -70,7 +69,7 @@ export function initAmbientAudio({ onStateChange } = {}) {
       const source = audioCtx.createMediaElementSource(audio);
 
       gainNode = audioCtx.createGain();
-      gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(targetGain(), audioCtx.currentTime);
 
       // Soft broadcast limiter so boosted gain stays loud & punchy without clipping
       const limiter = audioCtx.createDynamicsCompressor();
@@ -145,7 +144,7 @@ export function initAmbientAudio({ onStateChange } = {}) {
     fadeRaf = requestAnimationFrame(step);
   }
 
-  async function startAudio({ reset = false, fadeMs = 700 } = {}) {
+  async function startAudio({ reset = false, fadeMs = 40 } = {}) {
     clearStartDelay();
     if (userMuted) {
       updateUI();
@@ -277,44 +276,24 @@ export function initAmbientAudio({ onStateChange } = {}) {
     return { bass, mid, high, overall: (bass + mid + high) / 3, bins: null, live: false };
   }
 
-  function scheduleDelayedStart({ delayMs = START_DELAY_MS, reset = true, fadeMs = 1100 } = {}) {
-    clearStartDelay();
-    if (userMuted) {
-      updateUI();
-      return;
-    }
-    startDelayTimer = setTimeout(() => {
-      startDelayTimer = null;
-      if (!userMuted && !isPlaying) {
-        startAudio({ reset, fadeMs });
-      }
-    }, delayMs);
-  }
-
   updateUI();
-  scheduleDelayedStart({ delayMs: START_DELAY_MS, reset: true, fadeMs: 1100 });
+  startAudio({ reset: false, fadeMs: 40 });
 
   return {
     ensurePlaying: (opts) => {
-      if (!userMuted && !isPlaying) return startAudio(opts);
+      if (!userMuted && !isPlaying) return startAudio({ fadeMs: 40, ...opts });
       return Promise.resolve(isPlaying);
     },
-    scheduleDelayedStart,
-    restartFromStart: ({ delayMs = START_DELAY_MS } = {}) => {
+    restartFromStart: () => {
       if (userMuted) return Promise.resolve(false);
-      if (delayMs > 0) {
-        pauseAudio();
-        scheduleDelayedStart({ delayMs, reset: true, fadeMs: 900 });
-        return Promise.resolve(true);
-      }
-      return startAudio({ reset: true, fadeMs: 600 });
+      return startAudio({ reset: true, fadeMs: 40 });
     },
     enableAndPlayFromStart: () => {
       userMuted = false;
       try {
         sessionStorage.removeItem(MUTE_KEY);
       } catch {}
-      return startAudio({ reset: true, fadeMs: 550 });
+      return startAudio({ reset: true, fadeMs: 40 });
     },
     getAudioEnergy
   };
